@@ -53,3 +53,10 @@ def test_reserved_handles_cover_spa_routes():
     # Files the SPA serves at the top level (frontend/public).
     for route in ("favicon.ico", "apple-touch-icon.png", "site.webmanifest"):
         assert route in RESERVED_HANDLES
+
+
+def test_metrics_label_full_route_templates(client):
+    """Prometheus /metrics labels requests by their full route template (with /api)."""
+    client.get("/api/pages/nobody-here")
+    metrics = client.get("/metrics").text
+    assert 'route="/api/pages/{handle}"' in metrics

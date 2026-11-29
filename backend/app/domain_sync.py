@@ -29,6 +29,7 @@ from typing import Any
 import httpx2
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from zollo_platform.observability import configure_logging
 
 from app.db import AsyncSessionLocal
 from app.services import domain_service
@@ -203,7 +204,9 @@ async def run_once() -> None:
 
 
 def main() -> int:
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    configure_logging("navi-domain-sync")
+    # Keep a line per Kubernetes API call (configure_logging quiets HTTP clients).
+    logging.getLogger("httpx2").setLevel(logging.INFO)
     try:
         asyncio.run(run_once())
     except httpx2.HTTPStatusError as exc:

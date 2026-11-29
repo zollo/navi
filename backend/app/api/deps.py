@@ -1,64 +1,26 @@
-"""Shared FastAPI dependencies: authentication."""
+"""Shared FastAPI dependencies: authentication (zollo_platform.auth)."""
 from __future__ import annotations
 
-from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy.ext.asyncio import AsyncSession
+from zollo_platform.auth import BearerAuth
 
 from app.core.security import is_api_key
 from app.db import get_db
-from app.models.user import User
 from app.services import user_service
 
-bearer_scheme = HTTPBearer(
-    auto_error=False,
+auth = BearerAuth(
+    get_db=get_db,
+    resolve_token=user_service.resolve_token,
+    is_api_key=is_api_key,
     description="A session token from POST /api/auth/login, or a personal API key (navi_…).",
 )
+bearer_scheme = auth.scheme
 
-_credentials_error = HTTPException(
-    status_code=status.HTTP_401_UNAUTHORIZED,
-    detail="Could not validate credentials",
-    headers={"WWW-Authenticate": "Bearer"},
-)
-
-
-async def get_current_user(
-    creds: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
-    db: AsyncSession = Depends(get_db),
-) -> User:
-    if creds is None or not creds.credentials:
-        raise _credentials_error
-    user = await user_service.resolve_token(db, creds.credentials)
-    if user is None:
-        raise _credentials_error
-    return user
-
-
-async def get_session_user(
-    creds: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
-    user: User = Depends(get_current_user),
-) -> User:
-    """The caller, signed in with email + password. API keys are refused, so a leaked
-    key can't mint more keys or change the account's password."""
-    if creds is not None and is_api_key(creds.credentials):
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Sign in with your password to do this; API keys can't",
-        )
-    return user
-
-
-async def get_optional_user(
-    creds: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
-    db: AsyncSession = Depends(get_db),
-) -> User | None:
-    """The caller if a valid bearer token was sent, else None."""
-    if creds is None or not creds.credentials:
-        return None
-    return await user_service.resolve_token(db, creds.credentials)
-
-
-async def get_admin_user(user: User = Depends(get_current_user)) -> User:
-    if not user.is_admin:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Admins only")
-    return user
+# The caller; 401 without a valid session token or API key.
+get_current_user = auth.get_current_user
+# The caller signed in with email + password: API keys are refused, so a leaked key
+# can't mint more keys or change the account's password.
+get_session_user = auth.get_session_user
+# The caller if a valid bearer token was sent, else None.
+get_optional_user = auth.get_optional_user
+# Admins only (403 otherwise).
+get_admin_user = auth.get_admin_user

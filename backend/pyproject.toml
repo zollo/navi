@@ -22,6 +22,8 @@ dependencies = [
     "dnspython==2.9.2",
     # MCP server (streamable HTTP) at /mcp, generated from the OpenAPI schema.
     "mcp==2.3.0",
+    # Shared Zollo Platform building blocks (auth, DB, health, observability, MCP).
+    "zollo-platform[mcp] @ https://github.com/zollo/platform/releases/download/py-v0.1.0/zollo_platform-0.1.0-py3-none-any.whl",
 ]
 
 [project.optional-dependencies]

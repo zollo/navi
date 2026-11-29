@@ -93,12 +93,12 @@ def test_last_used_is_throttled(client, alice):
 def test_access_log_redacts_keys():
     import logging
 
-    from app.main import _RedactKeys
+    from zollo_platform.observability import RedactQueryParams
 
     record = logging.LogRecord(
         "uvicorn.access", logging.INFO, "", 0, '%s - "%s %s HTTP/%s" %d',
         ("1.2.3.4", "POST", "/mcp?key=navi_secret&x=1", "1.1", 200), None,
     )
-    _RedactKeys().filter(record)
+    RedactQueryParams(("key",)).filter(record)
     assert "navi_secret" not in record.getMessage()
     assert "/mcp?key=[redacted]&x=1" in record.getMessage()

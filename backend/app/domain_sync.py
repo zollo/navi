@@ -205,6 +205,8 @@ async def run_once() -> None:
 
 def main() -> int:
     configure_logging("navi-domain-sync")
+    # Keep a line per Kubernetes API call (configure_logging quiets HTTP clients).
+    logging.getLogger("httpx2").setLevel(logging.INFO)
     try:
         asyncio.run(run_once())
     except httpx2.HTTPStatusError as exc:

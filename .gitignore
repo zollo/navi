@@ -36,3 +36,4 @@ frontend/dist/
 
 # Helm dependencies (helm dependency build charts/navi)
 charts/navi/charts/
+charts/navi/Chart.lock

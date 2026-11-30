@@ -122,6 +122,8 @@ metrics:
     # -- Create a ServiceMonitor (needs the Prometheus Operator CRDs).
     enabled: false
     interval: 30s
+    # -- Must not exceed interval.
+    scrapeTimeout: 10s
     # -- Extra labels, e.g. the one your Prometheus selects ServiceMonitors by.
     labels: {}
 

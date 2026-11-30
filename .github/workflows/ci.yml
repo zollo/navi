@@ -162,8 +162,9 @@ jobs:
       - name: Lint & render
         run: |
           helm lint charts/navi --set existingSecret=lint
-          helm template t charts/navi --set existingSecret=lint \
-            --set metrics.serviceMonitor.enabled=true | grep -q 'kind: ServiceMonitor'
+          out=$(helm template t charts/navi --set existingSecret=lint \
+            --set metrics.serviceMonitor.enabled=true)
+          grep -q 'kind: ServiceMonitor' <<<"$out"
           helm template t charts/navi --set existingSecret=lint \
             --set ingress.enabled=true --set postgresql.backup.enabled=true > /dev/null
           helm template t charts/navi --set existingSecret=lint \

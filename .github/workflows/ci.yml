@@ -41,24 +41,26 @@ jobs:
       health-url: http://localhost:8000/api/health/ready
       health-jq: .database == true
       checks: |
-        curl -fsS http://localhost:8000/api/health | jq -e '.status == "ok"'
-        for i in $(seq 1 20); do
-          curl -fsS http://localhost:8080/ >/dev/null 2>&1 && break; sleep 2
-        done
-        curl -fsS http://localhost:8080/ | grep -q '<div id="root">'
-        curl -fsS http://localhost:8080/api/health | jq -e '.status == "ok"'
-        curl -fsS http://localhost:8080/openapi.json | jq -e '.info.title == "Navi"'
+        # Bodies are read into variables first: grep -q exiting early would SIGPIPE curl
+        # under pipefail.
+        get() { curl -fsS "http://localhost:8080$1"; }
+        has() { local body; body=$(get "$1"); grep -q${3:-} -- "$2" <<<"$body"; }
+        api=$(curl -fsS http://localhost:8000/api/health); jq -e '.status == "ok"' <<<"$api"
+        for i in $(seq 1 20); do get / >/dev/null 2>&1 && break; sleep 2; done
+        has / '<div id="root">'
+        jq -e '.status == "ok"' <<<"$(get /api/health)"
+        jq -e '.info.title == "Navi"' <<<"$(get /openapi.json)"
         # Any unknown path is a /<handle> page served by the SPA.
-        curl -fsS http://localhost:8080/some.handle | grep -q '<div id="root">'
-        curl -fsS http://localhost:8080/docsfan | grep -q '<div id="root">'
-        curl -fsS http://localhost:8080/docs | grep -qi 'swagger'
+        has /some.handle '<div id="root">'
+        has /docsfan '<div id="root">'
+        has /docs swagger i
         code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/pages/nobody)
         test "$code" = "404"
         # MCP is proxied to the backend and refuses anonymous callers.
         code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/mcp \
           -H 'Content-Type: application/json' -d '{}')
         test "$code" = "401"
-        curl -fsS http://localhost:8080/mcpfan | grep -q '<div id="root">'
+        has /mcpfan '<div id="root">'
 
   chart-lint:
     name: Helm chart
@@ -84,7 +86,7 @@ jobs:
   # Version & release on merges to main (Conventional Commits; seeded at v1.0.0).
   version:
     name: Release
-    needs: [backend, frontend, smoke, chart-lint]
+    needs: [backend, frontend, smoke, chart-lint, security]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     uses: zollo/platform/.github/workflows/release.yml@main
     permissions:

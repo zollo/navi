@@ -91,7 +91,7 @@ The repo is **squash-merge only**, with the squash commit title = PR title. The 
 
 - `docker-compose.yml` (+ dev override) — local/dev; builds images from source.
 - `deploy/truenas/` — TrueNAS SCALE compose using the published GHCR images; only the frontend port (default 30083, next to Azuregos 30080, Trove 30081 and Tabula 30082) is published.
-- `charts/navi/` — Helm chart, published by CI to `oci://ghcr.io/zollo/charts/navi` (version = release). It depends on the `zollo-app` library chart (zollo/platform `charts/zollo-app`: names, labels, Services, PodDisruptionBudgets, the optional `metrics.serviceMonitor`): run `helm dependency build charts/navi` before `helm lint`/`template`. The backend runs `alembic upgrade head` in an init container and can scale horizontally. `customDomains.enabled` adds the domain-sync CronJob, its ServiceAccount/Role (ingresses in the namespace) and, with `sync.apiServerCIDRs`, a NetworkPolicy for API-server egress.
+- `charts/navi/` — Helm chart, published by CI to `oci://ghcr.io/zollo/charts/navi` (version = release). Names, labels, Services, PodDisruptionBudgets and the optional `metrics.serviceMonitor` come from the `zollo-app` library chart (zollo/platform `charts/zollo-app`). Run `helm dependency build charts/navi` before `helm lint` or `helm template`. The backend runs `alembic upgrade head` in an init container and can scale horizontally. `customDomains.enabled` adds the domain-sync CronJob, its ServiceAccount/Role (ingresses in the namespace) and, with `sync.apiServerCIDRs`, a NetworkPolicy for API-server egress.
 - Long-form documentation lives in Notion (linked from the README); keep the README brief and this file current.
 
 <!-- zollo-platform:begin (managed by zollo/platform tools/bootstrap; edit there) -->

@@ -1,0 +1,4 @@
+# gitleaks false positives (fingerprint = commit:file:rule:line). Only add a finding after
+# checking it is not a real secret.
+# Test fixture: a made-up password in test_keys_cannot_manage_keys_or_change_password.
+8b2d5e1a18fc9dc81008fe18043ba91508250db4:backend/tests/test_api_keys.py:generic-api-key:53

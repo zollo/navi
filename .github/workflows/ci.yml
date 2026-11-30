@@ -7,6 +7,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # Manual runs (e.g. to re-scan main after a platform workflow change); main-only jobs
+  # still check github.event_name == 'push', so nothing is released.
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

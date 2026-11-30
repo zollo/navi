@@ -157,9 +157,14 @@ jobs:
       - uses: azure/setup-helm@v4
         with:
           version: v3.16.4
+      - name: Fetch the zollo-app library chart
+        run: helm dependency build charts/navi
       - name: Lint & render
         run: |
           helm lint charts/navi --set existingSecret=lint
+          out=$(helm template t charts/navi --set existingSecret=lint \
+            --set metrics.serviceMonitor.enabled=true)
+          grep -q 'kind: ServiceMonitor' <<<"$out"
           helm template t charts/navi --set existingSecret=lint \
             --set ingress.enabled=true --set postgresql.backup.enabled=true > /dev/null
           helm template t charts/navi --set existingSecret=lint \
@@ -353,6 +358,8 @@ jobs:
       - uses: azure/setup-helm@v4
         with:
           version: v3.16.4
+      - name: Fetch the zollo-app library chart
+        run: helm dependency build charts/navi
       - name: Lint
         run: helm lint charts/navi --set existingSecret=lint
       - name: Package

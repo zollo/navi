@@ -64,7 +64,7 @@ export function pageUrl(handle: string): string {
 
 // Copy text to the clipboard. The Clipboard API only exists on secure origins
 // (https or localhost), so fall back to a hidden textarea + execCommand for a
-// plain-http deployment such as http://<truenas-ip>:30083.
+// plain-http deployment such as http://<lan-ip>:8080.
 export async function copyText(text: string): Promise<boolean> {
   try {
     if (navigator.clipboard && window.isSecureContext) {

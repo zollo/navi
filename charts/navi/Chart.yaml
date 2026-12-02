@@ -20,5 +20,5 @@ maintainers:
 dependencies:
   # Shared helpers (names, labels, Service, ServiceMonitor, PDB) from zollo/platform.
   - name: zollo-app
-    version: 0.1.0
+    version: 0.2.0
     repository: oci://ghcr.io/zollo/charts
